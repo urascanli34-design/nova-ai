@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nova AI</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;background:#0b1020;color:#eef2ff;font-family:Inter,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+    .app{width:min(820px,100%);height:min(850px,94vh);background:#111a2e;border:1px solid #263451;border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px #0008}
+    header{padding:22px 26px;border-bottom:1px solid #263451;display:flex;align-items:center;gap:13px}
+    .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#7c5cff,#23c7d9);display:grid;place-items:center;font-size:22px;font-weight:800}
+    h1{font-size:19px;margin:0} .sub{color:#9aa9c7;font-size:12px;margin-top:4px}
+    #chat{flex:1;overflow:auto;padding:26px;display:flex;flex-direction:column;gap:18px}
+    .welcome{text-align:center;margin:auto;color:#aab7d2;max-width:430px}.welcome h2{color:#fff;font-size:27px;margin-bottom:8px}.welcome p{line-height:1.6}
+    .msg{max-width:82%;padding:14px 17px;border-radius:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+    .user{align-self:flex-end;background:#6654e8;color:white;border-bottom-right-radius:5px}
+    .bot{align-self:flex-start;background:#1b2944;color:#edf2ff;border:1px solid #2a3a5b;border-bottom-left-radius:5px}
+    form{padding:18px 20px 22px;border-top:1px solid #263451;display:flex;gap:10px;background:#10182b}
+    textarea{resize:none;flex:1;min-height:52px;max-height:140px;border:1px solid #344565;border-radius:15px;background:#0c1426;color:#fff;padding:15px;font:inherit;outline:none}
+    textarea:focus{border-color:#8271ff}button{border:0;border-radius:14px;background:#7562f6;color:#fff;padding:0 22px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+    .hint{text-align:center;color:#8291ad;font-size:11px;padding:0 12px 12px}
+    @media(max-width:520px){.app{height:96vh;border-radius:17px}header{padding:17px}#chat{padding:17px}.msg{max-width:92%}form{padding:12px}button{padding:0 16px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><div class="logo">✦</div><div><h1>Nova AI</h1><div class="sub">Yapay zeka asistanın</div></div></header>
+    <section id="chat">
+      <div class="welcome" id="welcome"><h2>Merhaba! 👋</h2><p>Ben Nova. Sorularını sorabilir, fikir isteyebilir veya bir konuda yardım alabilirsin.</p></div>
+    </section>
+    <form id="form"><textarea id="message" placeholder="Nova'ya bir şey sor..." rows="1" required></textarea><button id="send" type="submit">Gönder ➤</button></form>
+    <div class="hint">Yanıtlar yapay zeka tarafından oluşturulur.</div>
+  </main>
+  <script>
+    const form=document.querySelector("#form"), input=document.querySelector("#message"), chat=document.querySelector("#chat"), send=document.querySelector("#send");
+    function add(text,who){document.querySelector("#welcome")?.remove();const el=document.createElement("div");el.className="msg "+who;el.textContent=text;chat.appendChild(el);chat.scrollTop=chat.scrollHeight;return el}
+    form.addEventListener("submit",async e=>{
+      e.preventDefault();const message=input.value.trim();if(!message)return;
+      add(message,"user");input.value="";send.disabled=true;send.textContent="...";
+      const pending=add("Düşünüyorum...","bot");
+      try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message})});const data=await r.json();pending.textContent=r.ok?data.reply:(data.error||"Bir hata oluştu.");}
+      catch{pending.textContent="Sunucuya bağlanamadım. Siteyi tekrar başlatmayı dene.";}
+      finally{send.disabled=false;send.textContent="Gönder ➤";input.focus();}
+    });
+    input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+  </script>
+</body>
+</html>
